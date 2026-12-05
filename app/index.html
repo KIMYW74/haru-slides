@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="(가상) 동백정밀 3분기 생산·재고 KPI 대시보드 — 생산실적, 설비가동, 불량, 재고, 출하 데이터 분석" />
+  <meta name="theme-color" content="#2456e6" />
+  <title>동백정밀 · 3분기 생산·재고 KPI 대시보드</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">DB</div>
+        <div class="brand-text">
+          <p class="eyebrow">(가상) 동백정밀 · 생산관리팀</p>
+          <h1>3분기 생산·재고 KPI 대시보드</h1>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="badge badge-live"><span class="dot" aria-hidden="true"></span>실데이터</span>
+        <span class="badge badge-ghost" id="periodBadge">기준 2026-07-01 ~ 09-30</span>
+        <button class="btn btn-ghost" id="printBtn" type="button" title="현재 화면을 인쇄합니다">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          인쇄
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-wrap" aria-label="대시보드 구역">
+    <div class="tabs" role="tablist">
+      <button class="tab is-active" id="tab-btn-production" type="button" role="tab" aria-selected="true" aria-controls="panel-production" data-tab="production">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3M20 16V6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        생산 현황
+      </button>
+      <button class="tab" id="tab-btn-inventory" type="button" role="tab" aria-selected="false" aria-controls="panel-inventory" data-tab="inventory">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 8l9-5 9 5-9 5-9-5Zm0 5l9 5 9-5M3 18l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        재고 현황
+      </button>
+      <button class="tab" id="tab-btn-shipping" type="button" role="tab" aria-selected="false" aria-controls="panel-shipping" data-tab="shipping">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM6.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        출하 추이
+      </button>
+      <div class="tabs-spacer"></div>
+      <p class="updated" id="updatedAt">데이터 불러오는 중…</p>
+    </div>
+  </nav>
+
+  <main id="main" class="wrap">
+
+    <!-- ===================== 생산 ===================== -->
+    <section id="panel-production" class="panel is-active" role="tabpanel" aria-labelledby="tab-btn-production">
+      <div class="filterbar card">
+        <div class="filter-group">
+          <span class="filter-label">기간</span>
+          <div class="segmented" id="periodFilter" role="group" aria-label="기간 선택">
+            <button type="button" class="seg is-active" data-period="all" aria-pressed="true">전체</button>
+            <button type="button" class="seg" data-period="2026-07" aria-pressed="false">7월</button>
+            <button type="button" class="seg" data-period="2026-08" aria-pressed="false">8월</button>
+            <button type="button" class="seg" data-period="2026-09" aria-pressed="false">9월</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">라인</span>
+          <div class="segmented" id="lineFilter" role="group" aria-label="라인 선택">
+            <button type="button" class="seg is-active" data-line="all" aria-pressed="true">전체</button>
+            <button type="button" class="seg" data-line="프레스1라인" aria-pressed="false">프레스1</button>
+            <button type="button" class="seg" data-line="가공2라인" aria-pressed="false">가공2</button>
+            <button type="button" class="seg" data-line="조립3라인" aria-pressed="false">조립3</button>
+          </div>
+        </div>
+        <div class="filter-group filter-right">
+          <span class="filter-label">집계</span>
+          <div class="segmented" id="grainFilter" role="group" aria-label="집계 단위">
+            <button type="button" class="seg is-active" data-grain="day" aria-pressed="true">일별</button>
+            <button type="button" class="seg" data-grain="week" aria-pressed="false">주별</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="prodKpis">
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">생산수량</span><span class="kpi-icon i-blue" aria-hidden="true">▦</span></div>
+          <p class="kpi-value"><span id="kpiProduced">–</span><span class="kpi-unit">개</span></p>
+          <p class="kpi-sub" id="kpiProducedSub">계획 –</p>
+          <div class="kpi-bar"><span id="kpiProducedBar" style="width:0%"></span></div>
+        </article>
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">계획 달성률</span><span class="kpi-icon i-indigo" aria-hidden="true">◎</span></div>
+          <p class="kpi-value"><span id="kpiAchievement">–</span><span class="kpi-unit">%</span></p>
+          <p class="kpi-sub" id="kpiAchievementSub">생산 ÷ 계획</p>
+          <div class="kpi-bar"><span id="kpiAchievementBar" style="width:0%"></span></div>
+        </article>
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">불량률</span><span class="kpi-icon i-red" aria-hidden="true">!</span></div>
+          <p class="kpi-value"><span id="kpiDefectRate">–</span><span class="kpi-unit">%</span></p>
+          <p class="kpi-sub" id="kpiDefectSub">불량 – ÷ 생산 –</p>
+          <div class="kpi-bar"><span id="kpiDefectBar" style="width:0%"></span></div>
+        </article>
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">OEE</span><span class="kpi-icon i-teal" aria-hidden="true">◔</span></div>
+          <p class="kpi-value"><span id="kpiOee">–</span><span class="kpi-unit">%</span></p>
+          <p class="kpi-sub" id="kpiOeeSub">가동 – × 성능 – × 양품 –</p>
+          <div class="kpi-bar"><span id="kpiOeeBar" style="width:0%"></span></div>
+        </article>
+      </div>
+
+      <div class="grid">
+        <article class="card span-8">
+          <header class="card-head">
+            <div>
+              <h2>생산량 추이</h2>
+              <p class="card-sub" id="prodTrendSub">일별 생산수량과 계획수량</p>
+            </div>
+            <div class="legend" id="prodTrendLegend"></div>
+          </header>
+          <div class="chart chart-line" id="chartProduction" role="img" aria-label="생산량과 계획수량 추이 선 그래프"></div>
+        </article>
+
+        <article class="card span-4">
+          <header class="card-head">
+            <div>
+              <h2>라인별 불량률</h2>
+              <p class="card-sub">불량수량 ÷ 생산수량 · 기간 합계 기준</p>
+            </div>
+          </header>
+          <div class="chart chart-bar" id="chartLineDefect" role="img" aria-label="라인별 불량률 막대 그래프"></div>
+        </article>
+
+        <article class="card span-7">
+          <header class="card-head">
+            <div>
+              <h2>정지사유 파레토</h2>
+              <p class="card-sub">정지시간(분) 순 · 누적 비중</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i style="background:#3b6fe0"></i>정지시간</span>
+              <span class="legend-item"><i style="background:#f2a93b"></i>누적 %</span>
+            </div>
+          </header>
+          <div class="chart chart-pareto" id="chartStops" role="img" aria-label="정지사유별 정지시간과 누적 비중 파레토 차트"></div>
+        </article>
+
+        <article class="card span-5">
+          <header class="card-head">
+            <div>
+              <h2>설비별 OEE</h2>
+              <p class="card-sub">가동률 × 성능효율 × 양품률</p>
+            </div>
+          </header>
+          <div class="hbar" id="chartMachineOee" role="img" aria-label="설비별 OEE 가로 막대"></div>
+        </article>
+
+        <article class="card span-5">
+          <header class="card-head">
+            <div>
+              <h2>불량유형 분포</h2>
+              <p class="card-sub" id="defectDonutSub">불량수량 기준</p>
+            </div>
+          </header>
+          <div class="donut-wrap">
+            <div class="donut" id="chartDefectDonut" role="img" aria-label="불량유형별 비중 도넛 차트"></div>
+            <ul class="donut-legend" id="defectLegend"></ul>
+          </div>
+        </article>
+
+        <article class="card span-7">
+          <header class="card-head">
+            <div>
+              <h2>품번별 생산량</h2>
+              <p class="card-sub">생산수량 상위 품번 · 불량률 함께 표시</p>
+            </div>
+          </header>
+          <div class="hbar" id="chartParts" role="img" aria-label="품번별 생산량 가로 막대"></div>
+        </article>
+      </div>
+
+      <p class="source-note">
+        <strong>산식</strong> — 합계 먼저, 비율 나중(Σ분자 ÷ Σ분모) · 비율 소수점 1자리 ·
+        OEE = 가동률(Σ실가동 ÷ Σ계획가동) × 성능효율(Σ생산×이론CT ÷ Σ실가동×60) × 양품률(Σ양품 ÷ Σ생산).
+        출처: 생산실적·설비가동·불량내역_2026Q3.xlsx
+      </p>
+    </section>
+
+    <!-- ===================== 재고 ===================== -->
+    <section id="panel-inventory" class="panel" role="tabpanel" aria-labelledby="tab-btn-inventory" hidden>
+      <div class="kpi-grid" id="invKpis">
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">총 재고금액</span><span class="kpi-icon i-blue" aria-hidden="true">₩</span></div>
+          <p class="kpi-value"><span id="invAmount">–</span><span class="kpi-unit">원</span></p>
+          <p class="kpi-sub" id="invAmountSub">기말재고 × 단가 · –품목</p>
+        </article>
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">안전재고 미달</span><span class="kpi-icon i-red" aria-hidden="true">!</span></div>
+          <p class="kpi-value"><span id="invBelow">–</span><span class="kpi-unit">건</span></p>
+          <p class="kpi-sub" id="invBelowSub">기말재고 &lt; 안전재고</p>
+        </article>
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">A등급 자산 비중</span><span class="kpi-icon i-indigo" aria-hidden="true">A</span></div>
+          <p class="kpi-value"><span id="invAbcShare">–</span><span class="kpi-unit">%</span></p>
+          <p class="kpi-sub" id="invAbcSub">재고금액 누적 80% 기준</p>
+        </article>
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">완제품 재고금액</span><span class="kpi-icon i-teal" aria-hidden="true">▣</span></div>
+          <p class="kpi-value"><span id="invFinished">–</span><span class="kpi-unit">원</span></p>
+          <p class="kpi-sub" id="invFinishedSub">완제품 8품목 합계</p>
+        </article>
+      </div>
+
+      <div class="grid">
+        <article class="card span-6">
+          <header class="card-head">
+            <div>
+              <h2>구분별 재고금액</h2>
+              <p class="card-sub">원자재 · 재공 · 완제품</p>
+            </div>
+          </header>
+          <div class="hbar" id="chartInvType" role="img" aria-label="구분별 재고금액 가로 막대"></div>
+        </article>
+
+        <article class="card span-6">
+          <header class="card-head">
+            <div>
+              <h2>ABC 등급 비중</h2>
+              <p class="card-sub">재고금액 누적 80% · 95% 기준</p>
+            </div>
+          </header>
+          <div class="donut-wrap">
+            <div class="donut" id="chartAbc" role="img" aria-label="ABC 등급별 재고금액 비중 도넛 차트"></div>
+            <ul class="donut-legend" id="abcLegend"></ul>
+          </div>
+        </article>
+
+        <article class="card span-12">
+          <header class="card-head">
+            <div>
+              <h2>안전재고 미달 품목</h2>
+              <p class="card-sub">기말재고가 안전재고보다 적은 품목 · 부족 수량과 충족률</p>
+            </div>
+            <span class="badge badge-danger" id="belowBadge">0건</span>
+          </header>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="안전재고 미달 품목 표 (가로 스크롤 가능)">
+            <table class="data-table" id="belowTable">
+              <caption class="sr-only">안전재고 미달 품목 목록</caption>
+              <thead>
+                <tr>
+                  <th scope="col">품목코드</th>
+                  <th scope="col">품명</th>
+                  <th scope="col">구분</th>
+                  <th scope="col" class="num">기말재고</th>
+                  <th scope="col" class="num">안전재고</th>
+                  <th scope="col" class="num">부족</th>
+                  <th scope="col" class="num">충족률</th>
+                  <th scope="col">단위</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card span-12">
+          <header class="card-head">
+            <div>
+              <h2>재고 상세</h2>
+              <p class="card-sub">2026-09 기말 기준 · 재고금액 = 기말재고 × 단가</p>
+            </div>
+            <div class="table-tools">
+              <label class="search">
+                <span class="sr-only">품목 검색</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <input type="search" id="invSearch" placeholder="품번·품명 검색" autocomplete="off" />
+              </label>
+              <select id="invType" class="select" aria-label="구분 필터">
+                <option value="all">전체 구분</option>
+                <option value="원자재">원자재</option>
+                <option value="재공">재공</option>
+                <option value="완제품">완제품</option>
+              </select>
+              <select id="invAbcFilter" class="select" aria-label="ABC 등급 필터">
+                <option value="all">전체 등급</option>
+                <option value="A">A등급</option>
+                <option value="B">B등급</option>
+                <option value="C">C등급</option>
+              </select>
+            </div>
+          </header>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="재고 상세 표 (가로 스크롤 가능)">
+            <table class="data-table" id="invTable">
+              <caption class="sr-only">재고 상세 목록</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><button type="button" class="th-sort" data-sort="code">품목코드</button></th>
+                  <th scope="col"><button type="button" class="th-sort" data-sort="name">품명</button></th>
+                  <th scope="col"><button type="button" class="th-sort" data-sort="type">구분</button></th>
+                  <th scope="col">ABC</th>
+                  <th scope="col" class="num"><button type="button" class="th-sort" data-sort="begin">기초</button></th>
+                  <th scope="col" class="num"><button type="button" class="th-sort" data-sort="in">입고</button></th>
+                  <th scope="col" class="num"><button type="button" class="th-sort" data-sort="out">출고</button></th>
+                  <th scope="col" class="num"><button type="button" class="th-sort" data-sort="end">기말</button></th>
+                  <th scope="col" class="num"><button type="button" class="th-sort" data-sort="safety">안전</button></th>
+                  <th scope="col" class="num"><button type="button" class="th-sort" data-sort="price">단가</button></th>
+                  <th scope="col" class="num"><button type="button" class="th-sort is-sorted" data-sort="amount">재고금액</button></th>
+                  <th scope="col">상태</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="table-note" id="invTableNote"></p>
+        </article>
+      </div>
+
+      <p class="source-note">
+        <strong>산식</strong> — 재고금액 = 기말재고 × 단가 · ABC 등급 = 재고금액 내림차순 누적 비중 80% 이하 A, 95% 이하 B, 나머지 C.
+        출처: 재고현황_2026-09.xlsx · 재고현황_2026-09 (2026-09 기말)
+      </p>
+    </section>
+
+    <!-- ===================== 출하 ===================== -->
+    <section id="panel-shipping" class="panel" role="tabpanel" aria-labelledby="tab-btn-shipping" hidden>
+      <div class="kpi-grid" id="shipKpis">
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">2026년 1~9월 출하</span><span class="kpi-icon i-blue" aria-hidden="true">↗</span></div>
+          <p class="kpi-value"><span id="shipYtd">–</span><span class="kpi-unit">개</span></p>
+          <p class="kpi-sub" id="shipYtdSub">전년 동기 –</p>
+        </article>
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">전년 동기 대비</span><span class="kpi-icon i-teal" aria-hidden="true">%</span></div>
+          <p class="kpi-value"><span id="shipGrowth">–</span><span class="kpi-unit">%</span></p>
+          <p class="kpi-sub" id="shipGrowthSub">2026 1~9월 ÷ 2025 1~9월</p>
+        </article>
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">최근 13주 출하</span><span class="kpi-icon i-indigo" aria-hidden="true">▤</span></div>
+          <p class="kpi-value"><span id="shipRecent">–</span><span class="kpi-unit">개</span></p>
+          <p class="kpi-sub" id="shipRecentSub">주평균 –</p>
+        </article>
+        <article class="kpi card">
+          <div class="kpi-head"><span class="kpi-label">최다 출하 품목</span><span class="kpi-icon i-amber" aria-hidden="true">★</span></div>
+          <p class="kpi-value kpi-value-sm"><span id="shipTopPart">–</span></p>
+          <p class="kpi-sub" id="shipTopPartSub">2026 1~9월 –</p>
+        </article>
+      </div>
+
+      <div class="grid">
+        <article class="card span-12">
+          <header class="card-head">
+            <div>
+              <h2>월별 출하 추이</h2>
+              <p class="card-sub">2025년 vs 2026년 · 1~9월 비교</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i style="background:#b9c3d6"></i>2025</span>
+              <span class="legend-item"><i style="background:#2456e6"></i>2026</span>
+            </div>
+          </header>
+          <div class="chart chart-line" id="chartShipMonth" role="img" aria-label="2025년과 2026년 월별 출하량 비교 선 그래프"></div>
+        </article>
+
+        <article class="card span-6">
+          <header class="card-head">
+            <div>
+              <h2>최근 13주 주간 출하</h2>
+              <p class="card-sub">전 품번 합계 · 주차시작일(월요일)</p>
+            </div>
+          </header>
+          <div class="chart chart-line" id="chartShipWeek" role="img" aria-label="최근 13주 주간 출하량 선 그래프"></div>
+        </article>
+
+        <article class="card span-6">
+          <header class="card-head">
+            <div>
+              <h2>2026년 출하 상위 품목</h2>
+              <p class="card-sub">1~9월 누적 출하수량</p>
+            </div>
+          </header>
+          <div class="hbar" id="chartShipParts" role="img" aria-label="2026년 출하 상위 품목 가로 막대"></div>
+        </article>
+
+        <article class="card span-12">
+          <header class="card-head">
+            <div>
+              <h2>품번별 전년 동기 비교</h2>
+              <p class="card-sub">2025년 1~9월 vs 2026년 1~9월 출하수량</p>
+            </div>
+          </header>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="품번별 전년 동기 출하 비교 표 (가로 스크롤 가능)">
+            <table class="data-table" id="shipTable">
+              <caption class="sr-only">품번별 전년 동기 출하량 비교</caption>
+              <thead>
+                <tr>
+                  <th scope="col">품번</th>
+                  <th scope="col">품명</th>
+                  <th scope="col" class="num">2025 1~9월</th>
+                  <th scope="col" class="num">2026 1~9월</th>
+                  <th scope="col" class="num">증감량</th>
+                  <th scope="col" class="num">증감률</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <p class="source-note">
+        <strong>산식</strong> — 월별 출하량 = 주차시작일이 속한 월 기준 합계 · 증감률 = (2026 − 2025) ÷ 2025 × 100.
+        출처: 출하실적_주간_2025-2026.xlsx · 주간출하 (2025-01 ~ 2026-09)
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p><strong>(가상) 동백정밀</strong> 교육용 가상 데이터 · 실존 기업·인물과 무관</p>
+      <p id="footerSources">출처: 생산실적 · 설비가동 · 불량내역 · 재고현황 · 출하실적</p>
+    </div>
+  </footer>
+
+  <div class="chart-tooltip" id="chartTooltip" aria-hidden="true"></div>
+
+  <script src="data/dashboard-data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

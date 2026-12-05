@@ -467,7 +467,7 @@
     <div class="embed-frame">
       <div class="bar3">
         <i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i>
-        <span class="small" style="margin-left:1vmin">http://127.0.0.1:8787</span>
+        <span class="small" style="margin-left:1vmin">임베드 화면 · <span id="embedCaption">확인 중...</span></span>
       </div>
       <div class="embed-holder" id="embedHolder">
         <iframe id="haruFrame" title="HARU 서비스" loading="lazy"></iframe>
@@ -486,14 +486,14 @@
             </div>
             <div style="background:#e5e7eb;border-radius:1vmin;padding:1vmin 1.4vmin;margin-top:1.4vmin;font-size:clamp(10px,1.3vmin,22px);color:#111827">"동백정밀 재고 현황 분석해줘" → 총 9.06억원 · 미달 3건</div>
           </div>
-          <div class="small" style="max-width:52vmin">HARU 로컬 서버에서 이 덱을 열면 실제 대시보드가 임베드되어 보입니다.<br>현재는 서버에 연결되지 않아 미리보기를 표시합니다.</div>
+          <div class="small" style="max-width:52vmin">HARU 로컬 서버에서 이 덱을 열면 HARU 대시보드가, 배포본에서는 동백정밀 KPI 대시보드가 임베드되어 보입니다.<br>현재는 임베드 화면에 연결할 수 없어 미리보기를 표시합니다.</div>
         </div>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:1.6vmin;justify-content:center">
-      <div class="card"><h3>🖥️ 실행 중인 서비스</h3><p>덱을 <b style="color:var(--text)">http://127.0.0.1:8787/slides</b>에서 열면 아래 화면이 실제 서비스로 바뀝니다.</p></div>
+      <div class="card"><h3>🖥️ 실행 중인 서비스</h3><p>덱을 <b style="color:var(--text)">http://127.0.0.1:8787/slides</b>에서 열면 실제 HARU 서비스가 임베드됩니다.</p></div>
       <div class="card"><h3>🔗 바로 열기</h3><p><a href="http://127.0.0.1:8787" target="_blank" rel="noreferrer" style="color:#93c5fd">http://127.0.0.1:8787</a> (새 창)</p></div>
-      <div class="card"><h3>📦 배포본</h3><p>GitHub Pages에서는 정적 미리보기로 표시됩니다. (로컬 서버는 외부에서 접근 불가)</p></div>
+      <div class="card"><h3>📦 배포본</h3><p>GitHub Pages에서는 정적 데모(동백정밀 KPI 대시보드)가 임베드됩니다. 로컬 서버는 외부에서 접근할 수 없기 때문입니다.</p></div>
     </div>
   </div>
 </section>
@@ -651,17 +651,28 @@
   const start = parseInt((location.hash || '').replace('#',''), 10);
   go(isFinite(start) && start > 0 ? start - 1 : 0);
 
-  // 서비스 임베드: HARU 로컬 서버에서 열렸을 때만 실제 화면 표시
-  const localHost = ['127.0.0.1', 'localhost'].includes(location.hostname);
-  const frame = document.getElementById('haruFrame');
-  const fallback = document.getElementById('embedFallback');
-  if (localHost) {
-    frame.src = 'http://127.0.0.1:8787/';
-    frame.addEventListener('load', () => { fallback.style.display = 'none'; });
-    setTimeout(() => { if (!frame.src) fallback.style.display = 'flex'; }, 4000);
-  } else {
+  // 서비스 임베드: HARU 로컬 서버 → HARU, 그 외(배포본) → 정적 KPI 대시보드
+  (async function setupEmbed(){
+    const frame = document.getElementById('haruFrame');
+    const fallback = document.getElementById('embedFallback');
+    const cap = document.getElementById('embedCaption');
+    async function trySet(url, label){
+      try{
+        const r = await fetch(url, {cache:'no-store'});
+        if(!r.ok) return false;
+        frame.src = url;
+        if(cap) cap.textContent = label;
+        fallback.style.display = 'none';
+        return true;
+      }catch(e){ return false; }
+    }
+    if(['127.0.0.1','localhost'].includes(location.hostname) && location.port === '8787'){
+      if(await trySet('/', 'HARU 실서비스')) return;
+    }
+    if(await trySet('app/index.html', '동백정밀 KPI 대시보드 (정적 데모)')) return;
     frame.remove();
-  }
+    fallback.style.display = 'flex';
+  })();
 })();
 </script>
 </body>
