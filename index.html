@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HARU 하루비서 · 소개 덱</title>
+<style>
+  :root{
+    --bg:#070b18; --panel:rgba(14,21,38,.86); --panel2:#0d1424; --line:#1e2a44;
+    --text:#e8eefc; --muted:#93a5c6; --accent:#3b82f6; --green:#22c55e;
+    --amber:#f59e0b; --red:#ef4444; --violet:#8b5cf6; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;}
+  body::before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(38vmax 30vmax at 12% 8%, rgba(59,130,246,.22), transparent 60%),
+      radial-gradient(34vmax 26vmax at 92% 20%, rgba(139,92,246,.16), transparent 60%),
+      radial-gradient(40vmax 30vmax at 70% 100%, rgba(34,211,238,.10), transparent 60%);}
+  #deck{position:fixed;inset:0;z-index:1}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:3vmin;
+    padding:5.5vmin 7vmin 8vmin;overflow:auto;}
+  .slide.active{display:flex;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(1.2vmin)}to{opacity:1;transform:none}}
+
+  .eyebrow{font-size:clamp(14px,1.5vmin,26px);letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(44px,8.4vmin,150px);line-height:1.04;margin:0;font-weight:800;letter-spacing:-.02em}
+  h2{font-size:clamp(32px,5.4vmin,96px);line-height:1.12;margin:0;font-weight:800;letter-spacing:-.015em}
+  .lead{font-size:clamp(18px,2.5vmin,44px);color:var(--muted);line-height:1.45;margin:0}
+  .grad{background:linear-gradient(100deg,#60a5fa,#a78bfa 55%,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .small{font-size:clamp(13px,1.55vmin,26px);color:var(--muted)}
+
+  .grid{display:grid;gap:2.2vmin}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:2.2vmin;padding:2.6vmin;backdrop-filter:blur(6px)}
+  .card h3{margin:0 0 1vmin;font-size:clamp(17px,2.3vmin,40px);font-weight:750;line-height:1.25}
+  .card p{margin:0;font-size:clamp(14px,1.85vmin,32px);color:var(--muted);line-height:1.5}
+  .card .ico{font-size:clamp(22px,3.2vmin,56px);line-height:1;margin-bottom:1.4vmin;display:block}
+  .badge{display:inline-flex;align-items:center;gap:.6vmin;padding:.5vmin 1.5vmin;border-radius:999px;font-size:clamp(12px,1.45vmin,24px);
+    font-weight:700;background:rgba(59,130,246,.14);color:#93c5fd;border:1px solid rgba(59,130,246,.35);white-space:nowrap}
+  .badge.green{background:rgba(34,197,94,.12);color:#86efac;border-color:rgba(34,197,94,.4)}
+  .badge.amber{background:rgba(245,158,11,.12);color:#fcd34d;border-color:rgba(245,158,11,.4)}
+  .badge.red{background:rgba(239,68,68,.12);color:#fca5a5;border-color:rgba(239,68,68,.4)}
+  .badge.violet{background:rgba(139,92,246,.14);color:#c4b5fd;border-color:rgba(139,92,246,.4)}
+  .row{display:flex;gap:1.6vmin;align-items:center;flex-wrap:wrap}
+  .stat{font-size:clamp(40px,7vmin,120px);font-weight:800;line-height:1;letter-spacing:-.02em}
+  .stat-label{font-size:clamp(13px,1.7vmin,30px);color:var(--muted);margin-top:1vmin;line-height:1.4}
+  .num-card{text-align:left}
+  ul.big{margin:0;padding-left:1.4em;font-size:clamp(16px,2.1vmin,36px);line-height:1.65;color:var(--text)}
+  ul.big li::marker{color:var(--accent)}
+  .kbd{font:inherit;font-size:.8em;background:#111a2e;border:1px solid var(--line);border-bottom-width:3px;border-radius:.6vmin;padding:.1em .5em;color:#cbd5e1}
+
+  /* flow / pipeline */
+  .flow{display:flex;gap:1.2vmin;align-items:stretch;flex-wrap:wrap}
+  .step{flex:1 1 12vmin;min-width:11vmin;background:var(--panel);border:1px solid var(--line);border-radius:1.6vmin;padding:1.8vmin;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.8vmin}
+  .step strong{font-size:clamp(14px,1.9vmin,32px)}
+  .step span{font-size:clamp(12px,1.45vmin,24px);color:var(--muted)}
+  .arrow{align-self:center;font-size:clamp(18px,2.6vmin,44px);color:var(--accent);flex:0 0 auto}
+  .step.hot{border-color:rgba(59,130,246,.6);box-shadow:0 0 0 1px rgba(59,130,246,.25),0 0 4vmin rgba(59,130,246,.12)}
+
+  /* architecture */
+  .arch{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:2vmin;align-items:stretch}
+  .arch .col{display:flex;flex-direction:column;gap:1.6vmin;justify-content:center}
+  .node{background:var(--panel);border:1px solid var(--line);border-radius:1.6vmin;padding:1.8vmin 2vmin;font-size:clamp(14px,1.8vmin,32px);line-height:1.35}
+  .node b{display:block;font-size:clamp(15px,2vmin,34px);margin-bottom:.4vmin}
+  .node small{color:var(--muted);font-size:clamp(12px,1.45vmin,24px)}
+  .hub{border-color:rgba(59,130,246,.55);background:linear-gradient(160deg,rgba(37,99,235,.16),rgba(14,21,38,.9));display:flex;flex-direction:column;justify-content:center;gap:1.2vmin;text-align:center}
+  .hub .big{font-size:clamp(24px,3.4vmin,60px);font-weight:800}
+  .hub .chips{display:flex;flex-wrap:wrap;gap:.8vmin;justify-content:center}
+  .chip{font-size:clamp(11px,1.35vmin,22px);color:#c7d2fe;background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.3);border-radius:999px;padding:.3vmin 1.1vmin}
+
+  /* donut + bars */
+  .donut-wrap{display:flex;gap:4vmin;align-items:center;flex-wrap:wrap}
+  .donut{--a:81.4%;--b:13.9%;width:22vmin;height:22vmin;min-width:150px;min-height:150px;border-radius:50%;position:relative;flex:0 0 auto;
+    background:conic-gradient(var(--accent) 0 var(--a), var(--green) var(--a) calc(var(--a) + var(--b)), var(--amber) calc(var(--a) + var(--b)) 100%);}
+  .donut::after{content:"ABC";position:absolute;inset:22%;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;
+    font-size:clamp(14px,1.8vmin,32px);font-weight:800;color:var(--muted);letter-spacing:.08em}
+  .legend{display:flex;flex-direction:column;gap:1.2vmin;font-size:clamp(14px,1.8vmin,32px)}
+  .legend .sw{display:inline-block;width:1.4vmin;height:1.4vmin;min-width:10px;min-height:10px;border-radius:.4vmin;margin-right:1vmin}
+  .bar-row{display:flex;flex-direction:column;gap:.6vmin;margin-bottom:1.6vmin}
+  .bar-top{display:flex;justify-content:space-between;font-size:clamp(13px,1.65vmin,28px);gap:1vmin}
+  .bar{height:1.6vmin;min-height:9px;background:#1a2540;border-radius:999px;overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f87171,#ef4444)}
+
+  /* chat mock */
+  .mock{background:#f6f7fb;border-radius:1.8vmin;padding:2vmin;color:#111827;border:1px solid #dbe1ea}
+  .mock .mhead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:clamp(13px,1.6vmin,26px);margin-bottom:1.4vmin;color:#0f172a}
+  .mock .mhead .dot-live{width:.9vmin;height:.9vmin;min-width:7px;min-height:7px;border-radius:50%;background:#16a34a;display:inline-block;margin-right:.8vmin}
+  .bubble{max-width:100%;border-radius:1.2vmin;padding:1.2vmin 1.6vmin;font-size:clamp(12px,1.5vmin,26px);line-height:1.45;margin:.8vmin 0}
+  .bubble.user{background:#dbeafe;margin-left:auto;width:fit-content}
+  .bubble.ai{background:#e5e7eb;width:fit-content}
+  .mkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:1vmin;margin-top:1.4vmin}
+  .mkpi > div{background:#eef2f7;border:1px solid #e2e8f0;border-radius:1vmin;padding:1vmin;font-size:clamp(10px,1.25vmin,20px);color:#475569}
+  .mkpi b{display:block;font-size:clamp(16px,2.2vmin,38px);color:#0f172a;margin-top:.3vmin}
+
+  /* embed */
+  .embed-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:2.6vmin;align-items:stretch;min-height:0}
+  .embed-frame{background:var(--panel);border:1px solid var(--line);border-radius:1.8vmin;padding:1.2vmin;display:flex;flex-direction:column;gap:1vmin;min-height:0}
+  .embed-frame .bar3{display:flex;gap:.6vmin;align-items:center;padding:.6vmin .8vmin}
+  .embed-frame .bar3 i{width:.9vmin;height:.9vmin;min-width:7px;min-height:7px;border-radius:50%;display:block}
+  .embed-holder{position:relative;flex:1;border-radius:1.2vmin;overflow:hidden;background:#0a0f1d;min-height:52vmin}
+  .embed-holder iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+  .embed-holder .fallback{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.6vmin;padding:3vmin;text-align:center}
+  .embed-holder .fallback .fb-card{width:min(46vmin,92%);background:#f6f7fb;color:#0f172a;border-radius:1.4vmin;padding:2vmin;text-align:left}
+
+  /* feedback before/after */
+  .fb{display:grid;grid-template-columns:1fr auto 1fr;gap:1.6vmin;align-items:center;font-size:clamp(13px,1.7vmin,30px)}
+  .fb .before,.fb .after{border-radius:1.4vmin;padding:1.6vmin;line-height:1.4}
+  .fb .before{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);color:#fecaca}
+  .fb .after{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);color:#bbf7d0}
+  .fb .to{color:var(--accent);font-weight:800}
+
+  /* title & closing */
+  .slide.title-slide,.slide.close-slide{justify-content:center}
+  .title-badge{display:inline-flex;gap:1vmin;align-items:center;padding:.8vmin 2vmin;border:1px solid var(--line);border-radius:999px;background:rgba(14,21,38,.7);font-size:clamp(13px,1.6vmin,28px);color:var(--muted);width:fit-content}
+  .title-badge b{color:var(--text)}
+  .meta{display:flex;gap:2.4vmin;flex-wrap:wrap;color:var(--muted);font-size:clamp(13px,1.7vmin,30px)}
+  .meta b{color:var(--text);font-weight:700}
+  .huge{font-size:clamp(56px,12vmin,220px);line-height:.98;font-weight:850;letter-spacing:-.03em;margin:0}
+
+  /* HUD */
+  .hud{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:1.6vmin;padding:1.4vmin 2vmin;pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(4,7,14,.85) 55%)}
+  .progress{position:fixed;top:0;left:0;right:0;height:.5vmin;min-height:4px;background:rgba(255,255,255,.06);z-index:6}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--violet),var(--cyan));transition:width .25s ease}
+  .hud .spacer{flex:1}
+  .hud .counter{font-variant-numeric:tabular-nums;font-size:clamp(13px,1.6vmin,28px);color:var(--muted);letter-spacing:.08em}
+  .hud button{pointer-events:auto;background:rgba(14,21,38,.9);border:1px solid var(--line);color:var(--text);border-radius:1vmin;
+    font-size:clamp(13px,1.6vmin,26px);padding:.7vmin 1.6vmin;cursor:pointer;line-height:1.2}
+  .hud button:hover{border-color:var(--accent);color:#bfdbfe}
+  .hint{font-size:clamp(11px,1.35vmin,22px);color:#5b6b8c;margin-right:1vmin}
+  .title-orb{position:absolute;border-radius:50%;filter:blur(1px);pointer-events:none}
+
+  @media (max-height:600px){ .slide{gap:2vmin;padding:4vmin 5vmin 7vmin} }
+</style>
+</head>
+<body>
+<div class="progress"><i id="progressBar"></i></div>
+
+<div id="deck">
+
+<!-- 1 -->
+<section class="slide title-slide">
+  <div class="title-badge"><b>HARU</b> · 개인 업무 자동화 비서</div>
+  <h1>하루비서<span class="grad">.</span></h1>
+  <p class="lead">내 PC에서 돌아가는 <b style="color:var(--text)">생산형 AI 비서</b><br>
+  말하면 실행합니다. 초안은 자동, 발송·등록은 승인 후.</p>
+  <div class="meta">
+    <span><b>무토큰</b> 핵심 기능</span>
+    <span><b>로컬 우선</b> 데이터는 내 PC에</span>
+    <span><b>승인 게이트</b> 위험 작업 보호</span>
+  </div>
+  <div class="row" style="margin-top:1vmin">
+    <span class="badge">Python 표준 라이브러리</span>
+    <span class="badge violet">Ollama 로컬 AI</span>
+    <span class="badge green">127.0.0.1:8787</span>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="eyebrow">한 줄 소개</div>
+  <h2>회사 업무를 <span class="grad">말로 지시</span>하면<br>정리·분석·초안은 즉시, 실행은 안전하게.</h2>
+  <div class="grid g3">
+    <div class="card num-card"><div class="stat grad">0원</div><div class="stat-label">핵심 기능은 토큰 비용 없이 동작<br>(브리핑·재고 분석·검색·초안)</div></div>
+    <div class="card num-card"><div class="stat grad">177</div><div class="stat-label">자체 테스트 항목 전체 통과<br>(정적·API·명령·생명주기·동시성)</div></div>
+    <div class="card num-card"><div class="stat grad">100%</div><div class="stat-label">업무 데이터는 내 PC에 저장<br>외부 전송은 승인된 작업만</div></div>
+  </div>
+  <p class="lead">비서처럼 <b style="color:var(--text)">보고</b>하고, <b style="color:var(--text)">실행</b>하고, 위험한 일은 <b style="color:var(--text)">승인</b>을 받습니다.</p>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="eyebrow">만든 이유</div>
+  <h2>AI 업무 도구가 많아졌지만,<br>실제 업무는 여전히 <span class="grad">손으로</span> 이어 붙입니다.</h2>
+  <div class="grid g3">
+    <div class="card"><span class="ico">🔐</span><h3>로그인·비용 장벽</h3><p>도구마다 계정과 API 키가 필요하고, 토큰 비용이 듭니다. 짧은 업무 하나에도 진입 장벽이 큽니다.</p></div>
+    <div class="card"><span class="ico">🧩</span><h3>흩어진 업무</h3><p>메일, 재고, 문서, 포털이 각각 다른 화면에 있습니다. 사람이 계속 오가며 복사·붙여넣기 합니다.</p></div>
+    <div class="card"><span class="ico">⚠️</span><h3>자동화의 두려움</h3><p>실수로 메일이 나가거나 일정이 등록될 수 있어, 실행까지 맡기기 어렵습니다.</p></div>
+  </div>
+  <p class="lead">그래서 <b style="color:var(--text)">"도구 대시보드"가 아니라 "비서"</b>처럼 동작하고,<br>내 PC에서 돌아가며, 실행 전 확인을 받는 자동화를 직접 만들었습니다.</p>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="eyebrow">해결 방식</div>
+  <h2>보고 → 실행 → 승인,<br>세 단계로 일을 맡깁니다.</h2>
+  <div class="flow">
+    <div class="step hot"><strong>📋 보고</strong><span>오늘 브리핑 · 재고 현황 · 할 일 · 작업 결과</span></div>
+    <div class="arrow">→</div>
+    <div class="step hot"><strong>⚡ 실행</strong><span>분석 · 검색 · 초안 · 일정 추출 · 파일 정리</span></div>
+    <div class="arrow">→</div>
+    <div class="step hot"><strong>✅ 승인</strong><span>발송 · 제출 · 등록 · 포털 작업 · 매크로</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>자동으로 하는 일</h3><p>읽기, 요약, 분석, 문서 초안, 일정 후보 추출, 검색. 되돌릴 수 있는 작업은 바로 처리합니다.</p></div>
+    <div class="card" style="border-color:rgba(245,158,11,.45)"><h3>승인 후 하는 일</h3><p>메일 발송, 문서 제출, 캘린더 등록, 업무포털 로그인·다운로드, 로그인 매크로. 위험한 작업은 사람이 확인합니다.</p></div>
+  </div>
+  <p class="small">모든 단계는 작업 타임라인에 기록됩니다. 명령 → 초안 → 승인 → 실행 → 결과.</p>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="eyebrow">구조</div>
+  <h2>작은 로컬 서버 하나,<br>필요한 것만 연결합니다.</h2>
+  <div class="arch">
+    <div class="col">
+      <div class="node"><b>🌐 입력 채널</b><small>웹 대시보드 · 모바일 웹(같은 Wi-Fi) · 음성 STT</small></div>
+      <div class="node"><b>🗂️ 내 데이터</b><small>일정·할 일·작업·승인·타임라인·문서 양식 (JSON, 내 PC)</small></div>
+    </div>
+    <div class="node hub">
+      <div class="big">HARU 서버</div>
+      <small style="color:var(--muted)">Python 표준 라이브러리 · 127.0.0.1:8787</small>
+      <div class="chips">
+        <span class="chip">명령 라우팅</span><span class="chip">재고 분석</span><span class="chip">문서 초안</span>
+        <span class="chip">승인 게이트</span><span class="chip">스케줄러</span><span class="chip">작업 큐</span><span class="chip">타임라인</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="node"><b>🤖 로컬 AI</b><small>Ollama · qwen2.5:7b — 질문 응답·검색 요약·검증</small></div>
+      <div class="node"><b>🧠 에이전트 CLI</b><small>Claude · Gemini · Codex · OpenCode (설치·로그인된 것만)</small></div>
+      <div class="node"><b>📣 알림 채널</b><small>Telegram (설정 시) · 브라우저 알림</small></div>
+    </div>
+  </div>
+  <div class="row">
+    <span class="badge green">외부 클라우드 없이 실행 가능</span>
+    <span class="badge">연동은 선택 사항만 켜기</span>
+    <span class="badge violet">로컬 AI = 토큰 0원</span>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="eyebrow">기능 01 · 명령 라우팅</div>
+  <h2>한 문장이면, 알아서 <span class="grad">맞는 일</span>로 연결합니다.</h2>
+  <div class="flow" style="margin-bottom:1vmin">
+    <div class="step"><strong>💬 자연어 입력</strong><span>"동백정밀 재고 현황 분석 해줘"</span></div>
+    <div class="arrow">→</div>
+    <div class="step hot"><strong>의도 분류</strong><span>키워드·맥락 기반 로컬 규칙</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>실행 경로</strong><span>분석 · 검색 · 초안 · 일정 · 큐</span></div>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>📈 재고 분석</h3><p>"동백정밀 재고 현황 분석" → 대시보드 데이터에서 즉시 집계</p></div>
+    <div class="card"><h3>📅 일정·할 일</h3><p>"내일 오후 2시 김팀장 미팅" → 일정 후보 추출 / "할 일 추가 ..."</p></div>
+    <div class="card"><h3>📄 문서·검색</h3><p>"주간보고 작성" → 양식 선택 후 초안 / "최신 뉴스 검색" → 웹 검색</p></div>
+  </div>
+  <p class="small">로컬 규칙이 먼저 처리하고, 해석이 어려운 요청만 로컬 AI·에이전트로 넘깁니다.</p>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="eyebrow">기능 02 · 재고 분석</div>
+  <h2>동백정밀 재고 현황을<br>로그인 없이 <span class="grad">즉시</span> 분석합니다.</h2>
+  <div class="grid g3" style="margin-bottom:1vmin">
+    <div class="card num-card"><div class="stat grad">9.06억</div><div class="stat-label">총 재고금액 (₩906,079,870)</div></div>
+    <div class="card num-card"><div class="stat grad">30</div><div class="stat-label">관리 품목</div></div>
+    <div class="card num-card"><div class="stat grad" style="color:#f87171">3건</div><div class="stat-label">안전재고 미달 · ₩2,277만</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>ABC 등급 비중</h3>
+      <div class="donut-wrap">
+        <div class="donut" style="--a:81.4%;--b:13.9%"></div>
+        <div class="legend">
+          <div><span class="sw" style="background:var(--accent)"></span>A등급 9개 · 7.37억 (81.4%)</div>
+          <div><span class="sw" style="background:var(--green)"></span>B등급 7개 · 1.26억 (13.9%)</div>
+          <div><span class="sw" style="background:var(--amber)"></span>C등급 14개 · 4,230만 (4.7%)</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>안전재고 미달 품목</h3>
+      <div class="bar-row"><div class="bar-top"><span>오링 P20</span><span>8,500 / 20,000</span></div><div class="bar"><i style="width:43%"></i></div></div>
+      <div class="bar-row"><div class="bar-top"><span>브래킷B</span><span>3,574 / 12,600</span></div><div class="bar"><i style="width:28%"></i></div></div>
+      <div class="bar-row" style="margin-bottom:0"><div class="bar-top"><span>열연강판 SPHC 2.0t</span><span>6,800 / 15,000</span></div><div class="bar"><i style="width:45%"></i></div></div>
+    </div>
+  </div>
+  <p class="small">원본: app/data/dashboard-data.js · 갱신: python app/build_data.py · API: GET /api/analysis/inventory</p>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="eyebrow">기능 03 · 오늘 브리핑</div>
+  <h2>아침에 열면, 오늘 할 일이<br><span class="grad">이미 정리</span>되어 있습니다.</h2>
+  <div class="grid g2">
+    <div class="mock">
+      <div class="mhead"><span><span class="dot-live"></span>HARU · 오늘 보고</span><span class="small" style="color:#64748b">2026-12-05</span></div>
+      <div class="bubble user">오늘 브리핑해줘</div>
+      <div class="bubble ai">오늘 일정 1건 · 대기 할 일 12건 · 승인 대기 1건.<br>13:10 점심 간담회가 있습니다.</div>
+      <div class="mkpi">
+        <div>오늘 일정<b>1</b></div><div>대기 할 일<b>12</b></div><div>대기 작업<b>8</b></div><div>승인 대기<b>1</b></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.6vmin;justify-content:center">
+      <div class="card"><h3>📅 자연어 일정 등록</h3><p>"내일 오후 2시 김팀장 미팅 잡아줘" → 제목·날짜·시작/종료 시간 후보를 추출합니다.</p></div>
+      <div class="card"><h3>✅ 할 일 인박스</h3><p>카톡·메일·전화 메모를 붙여넣으면 할 일 후보를 제안하고 인박스에 저장합니다.</p></div>
+      <div class="card"><h3>📝 KPI 4박스</h3><p>일정·할 일·작업·승인 대기 수를 한눈에 보고합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="eyebrow">기능 04 · 문서 자동화</div>
+  <h2>양식은 HARU가 고르고,<br>발송은 <span class="grad">사람이 승인</span>합니다.</h2>
+  <div class="flow" style="margin-bottom:1vmin">
+    <div class="step"><strong>요청</strong><span>"주간보고 작성해줘"</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>양식 선택</strong><span>7종 중 자동 매칭</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>초안 생성</strong><span>내 정보·톤 반영</span></div>
+    <div class="arrow">→</div>
+    <div class="step hot"><strong>승인 대기</strong><span>발송/제출 확인</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>실행</strong><span>작업 큐 → 결과 기록</span></div>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>📄 메일 · 견적 · 공지</h3><p>기본 양식 7종: 주간·회의록·보고서·견적·요청·공지·메일.</p></div>
+    <div class="card"><h3>🎯 자동 양식 선택</h3><p>문장 유형·키워드·양식 이름을 점수화해 가장 맞는 양식을 고릅니다.</p></div>
+    <div class="card"><h3>🚦 승인 게이트</h3><p>초안은 자동 저장되지만, 외부 발송·제출은 승인 대기에서 실행됩니다.</p></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="eyebrow">기능 05 · 업무포털 · 매크로</div>
+  <h2>포털 업무는 큐에,<br>비밀번호는 <span class="grad">저장하지 않습니다.</span></h2>
+  <div class="flow" style="margin-bottom:1vmin">
+    <div class="step"><strong>1. 포털 등록</strong><span>이름 · URL · 로그인 메모</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>2. 작업 선택</strong><span>다운로드 · 공지 확인</span></div>
+    <div class="arrow">→</div>
+    <div class="step hot"><strong>3. 승인</strong><span>사람이 확인</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>4. 작업 큐</strong><span>로그인된 에이전트 실행</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>5. 수신함</strong><span>받은 파일은 inbox_files로</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>🔑 비밀번호를 다루는 방식</h3><p>비밀번호를 새로 입력·저장하지 않습니다. 브라우저에 저장된 로그인 세션을 우선 사용하고, 추가 인증이 필요하면 사용자에게 확인을 요청합니다.</p></div>
+    <div class="card"><h3>🧾 매크로 = 절차서</h3><p>"로그인 후 메일함 → 첨부파일 다운로드"처럼 절차를 저장하고, 실행 전 승인합니다. 위험도 high 작업은 자동 실행되지 않습니다.</p></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="eyebrow">기능 06 · 에이전트 · 로컬 AI</div>
+  <h2>여러 AI에게 물어보고,<br>로컬 AI로 <span class="grad">토큰 없이</span> 답합니다.</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>🤖 에이전트 상태를 알고 일합니다</h3>
+      <div style="display:flex;flex-direction:column;gap:1vmin;margin-top:1.2vmin">
+        <div class="row"><span class="badge green">Ollama</span><span class="small">연결됨 · qwen2.5:7b</span></div>
+        <div class="row"><span class="badge amber">Claude</span><span class="small">설치됨 · 로그인 필요 (/login)</span></div>
+        <div class="row"><span class="badge red">Gemini · Codex · OpenCode</span><span class="small">미설치</span></div>
+      </div>
+      <p style="margin-top:1.4vmin">로그인되지 않은 에이전트는 실행에서 제외하고, 이유를 화면에 설명합니다.</p>
+    </div>
+    <div class="card">
+      <h3>🧠 멀티 에이전트 검증</h3>
+      <p>같은 요청을 여러 에이전트에 보내고, 일치·충돌·확인 필요 사항을 통합합니다. 로그인된 에이전트가 없으면 로컬 AI가 대신 답합니다.</p>
+      <div class="flow" style="margin-top:1.6vmin">
+        <div class="step"><strong>요청</strong><span>동일 프롬프트</span></div>
+        <div class="arrow">→</div>
+        <div class="step"><strong>답변 수집</strong><span>Claude · Gemini · Ollama</span></div>
+        <div class="arrow">→</div>
+        <div class="step hot"><strong>통합</strong><span>일치/충돌 정리</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <span class="badge green">로컬 AI: 비용 0원</span>
+    <span class="badge">작업 큐: 요청 저장 → 실행 → 결과 기록</span>
+    <span class="badge violet">모델 선택 UI 제공</span>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="eyebrow">기능 07 · 자기진화</div>
+  <h2>반복하는 일은,<br>HARU가 <span class="grad">스스로 감지</span>해 자동화를 제안합니다.</h2>
+  <div class="grid g2">
+    <div>
+      <div class="flow" style="flex-direction:column;align-items:stretch">
+        <div class="step"><strong>명령 기록</strong><span>"동백정밀 재고 현황 분석" 2회 이상 반복</span></div>
+        <div class="arrow" style="align-self:center">↓</div>
+        <div class="step hot"><strong>제안</strong><span>"매일 자동 실행 스케줄로 만들까요?"</span></div>
+        <div class="arrow" style="align-self:center">↓</div>
+        <div class="step"><strong>원클릭 등록</strong><span>매일 09:00 스케줄 생성</span></div>
+        <div class="arrow" style="align-self:center">↓</div>
+        <div class="step"><strong>실행 이력</strong><span>성공/실패 · 다음 실행 시각 확인</span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.6vmin;justify-content:center">
+      <div class="card"><h3>⏰ 스케줄러</h3><p>매일·매주·반복(분) 단위 자동 실행. 서버가 켜져 있으면 스스로 명령을 실행합니다.</p></div>
+      <div class="card"><h3>📚 이력과 피드백</h3><p>스케줄별 마지막 결과와 메시지를 남겨, 자동화가 실제로 일했는지 확인합니다.</p></div>
+      <div class="card"><h3>🪄 배우는 비서</h3><p>같은 명령을 반복할수록 자동화 제안이 쌓입니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="eyebrow">기능 08 · 채널 전략</div>
+  <h2>개인 생산성과 고객 응대는<br><span class="grad">다른 채널</span>로 운영합니다.</h2>
+  <div class="grid g3">
+    <div class="card" style="border-color:rgba(59,130,246,.5)">
+      <span class="ico">🖥️</span><h3>로컬 웹</h3>
+      <p><b style="color:var(--text)">메인 대시보드 · 승인 게이트</b><br>모든 명령과 확인은 여기서. 고정 1280×900 앱 창 지원.</p>
+      <div class="row" style="margin-top:1.2vmin"><span class="badge green">실행 중</span></div>
+    </div>
+    <div class="card">
+      <span class="ico">✈️</span><h3>Telegram</h3>
+      <p><b style="color:var(--text)">개인 생산성 · 내부 명령/승인</b><br>아침 브리핑과 회의 알림. 설정 시에만 켜집니다.</p>
+      <div class="row" style="margin-top:1.2vmin"><span class="badge amber">설정 필요</span></div>
+    </div>
+    <div class="card">
+      <span class="ico">💬</span><h3>KakaoTalk</h3>
+      <p><b style="color:var(--text)">국내 고객응대 · CS/알림톡</b><br>고객 문의와 상담원 핸드오프용 채널로 분리 설계.</p>
+      <div class="row" style="margin-top:1.2vmin"><span class="badge red">미연동 · 설계</span></div>
+    </div>
+  </div>
+  <p class="lead">공통 원칙: <b style="color:var(--text)">초안은 자동, 발송·등록은 승인 후 실행.</b></p>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="eyebrow">기능 09 · 모바일 · 음성</div>
+  <h2>핸드폰에서 말해도,<br>내 PC의 비서가 <span class="grad">일합니다.</span></h2>
+  <div class="flow">
+    <div class="step"><strong>🎤 음성 입력</strong><span>브라우저 STT (ko-KR)</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>💬 텍스트 명령</strong><span>/api/command</span></div>
+    <div class="arrow">→</div>
+    <div class="step hot"><strong>⚡ PC에서 실행</strong><span>분석 · 초안 · 검색 · 큐</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>🔊 결과 표시/TTS</strong><span>음성 응답 옵션</span></div>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>📶 같은 Wi-Fi 접속</h3><p>LAN URL로 휴대폰에서 바로 접속. 외부 노출 시 VPN을 권장합니다.</p></div>
+    <div class="card"><h3>🗣️ 음성 + 텍스트</h3><p>음성 인식과 텍스트 명령을 같은 파이프라인으로 처리합니다.</p></div>
+    <div class="card"><h3>📱 반응형 화면</h3><p>데스크톱은 1180px 고정 폭, 모바일은 자동 축소 레이아웃.</p></div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="eyebrow">신뢰 설계</div>
+  <h2>데이터는 내 PC에,<br>실행은 <span class="grad">승인된 것만.</span></h2>
+  <div class="grid g2">
+    <div class="card"><h3>🚦 승인 게이트</h3><p>발송·제출·등록·포털·매크로는 승인 대기 후 실행. 취소도 한 번에.</p></div>
+    <div class="card"><h3>🔑 비밀번호 저장 없음</h3><p>매크로는 절차만 저장합니다. 로그인은 브라우저 저장 세션을 사용합니다.</p></div>
+    <div class="card"><h3>🙈 시크릿 분리</h3><p>credentials.json·config.json·토큰은 .gitignore로 커밋에서 제외.</p></div>
+    <div class="card"><h3>🧱 경로 보호</h3><p>파일 다운로드 API는 경로 조작(path traversal)을 차단하고 지정 폴더만 접근합니다.</p></div>
+    <div class="card"><h3>📜 모든 기록 남김</h3><p>명령·초안·승인·실행·결과를 타임라인에 남겨 추적 가능합니다.</p></div>
+    <div class="card"><h3>🌐 외부 전송 최소화</h3><p>웹 검색 등 요청이 필요한 작업만 외부로 나갑니다.</p></div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <div class="eyebrow">서비스 미리보기</div>
+  <h2>실제 서비스를 <span class="grad">그대로</span> 임베드했습니다.</h2>
+  <div class="embed-grid">
+    <div class="embed-frame">
+      <div class="bar3">
+        <i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i>
+        <span class="small" style="margin-left:1vmin">http://127.0.0.1:8787</span>
+      </div>
+      <div class="embed-holder" id="embedHolder">
+        <iframe id="haruFrame" title="HARU 서비스" loading="lazy"></iframe>
+        <div class="fallback" id="embedFallback">
+          <div class="fb-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:clamp(12px,1.5vmin,24px)">
+              <span>🌤️ 하루비서 · 오늘 보고</span><span style="color:#16a34a">● 서버 연결됨</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.8vmin;margin-top:1.4vmin">
+              <div class="mkpi" style="display:contents">
+                <div style="background:#eef2f7;border-radius:.8vmin;padding:1vmin;font-size:clamp(9px,1.1vmin,18px);color:#475569">오늘 일정<b style="display:block;font-size:clamp(14px,1.9vmin,32px);color:#0f172a">1</b></div>
+                <div style="background:#eef2f7;border-radius:.8vmin;padding:1vmin;font-size:clamp(9px,1.1vmin,18px);color:#475569">대기 할 일<b style="display:block;font-size:clamp(14px,1.9vmin,32px);color:#0f172a">12</b></div>
+                <div style="background:#eef2f7;border-radius:.8vmin;padding:1vmin;font-size:clamp(9px,1.1vmin,18px);color:#475569">대기 작업<b style="display:block;font-size:clamp(14px,1.9vmin,32px);color:#0f172a">8</b></div>
+                <div style="background:#eef2f7;border-radius:.8vmin;padding:1vmin;font-size:clamp(9px,1.1vmin,18px);color:#475569">승인 대기<b style="display:block;font-size:clamp(14px,1.9vmin,32px);color:#0f172a">1</b></div>
+              </div>
+            </div>
+            <div style="background:#e5e7eb;border-radius:1vmin;padding:1vmin 1.4vmin;margin-top:1.4vmin;font-size:clamp(10px,1.3vmin,22px);color:#111827">"동백정밀 재고 현황 분석해줘" → 총 9.06억원 · 미달 3건</div>
+          </div>
+          <div class="small" style="max-width:52vmin">HARU 로컬 서버에서 이 덱을 열면 실제 대시보드가 임베드되어 보입니다.<br>현재는 서버에 연결되지 않아 미리보기를 표시합니다.</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.6vmin;justify-content:center">
+      <div class="card"><h3>🖥️ 실행 중인 서비스</h3><p>덱을 <b style="color:var(--text)">http://127.0.0.1:8787/slides</b>에서 열면 아래 화면이 실제 서비스로 바뀝니다.</p></div>
+      <div class="card"><h3>🔗 바로 열기</h3><p><a href="http://127.0.0.1:8787" target="_blank" rel="noreferrer" style="color:#93c5fd">http://127.0.0.1:8787</a> (새 창)</p></div>
+      <div class="card"><h3>📦 배포본</h3><p>GitHub Pages에서는 정적 미리보기로 표시됩니다. (로컬 서버는 외부에서 접근 불가)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <div class="eyebrow">후기 · 피드백</div>
+  <h2>실제 사용에서 나온 의견을<br><span class="grad">바로 고쳤습니다.</span></h2>
+  <div style="display:flex;flex-direction:column;gap:2vmin">
+    <div class="card">
+      <div class="fb">
+        <div class="before">💬 "동백정밀 재고 현황 분석 해줘" 했더니<br><b>Not logged in · Please run /login</b></div>
+        <div class="to">→</div>
+        <div class="after">재고 요청을 <b>로컬 분석</b>으로 라우팅.<br>로그인 없이 9.06억 · 미달 3건 즉시 출력</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="fb">
+        <div class="before">💬 검색 결과 링크를 누르면<br><b>고정 앱 창 안에서</b> 열려 답답함</div>
+        <div class="to">→</div>
+        <div class="after">모든 http 링크를 <b>기본 브라우저</b>로 열기.<br>앱 창은 그대로 유지</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="fb">
+        <div class="before">💬 창 크기가 매번 달라서<br><b>레이아웃이 들쭉날쭉</b></div>
+        <div class="to">→</div>
+        <div class="after"><b>1280×900 고정 앱 창</b> 실행 버튼 추가.<br>데스크톱은 1180px 고정 폭</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <div class="eyebrow">발전 요소</div>
+  <h2>다음 단계는 <span class="grad">더 똑똑하고 더 빠르게.</span></h2>
+  <div class="grid g3">
+    <div class="card" style="border-color:rgba(34,197,94,.4)">
+      <h3>✅ 지금 가능</h3>
+      <ul class="big" style="font-size:clamp(13px,1.7vmin,28px)">
+        <li>명령 라우팅·브리핑·재고 분석</li>
+        <li>문서 초안 + 승인 게이트</li>
+        <li>로컬 AI(Ollama) 응답·요약</li>
+        <li>작업 큐·타임라인·스케줄러</li>
+        <li>모바일 웹·음성 입력</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:rgba(59,130,246,.5)">
+      <h3>🔜 다음 단계</h3>
+      <ul class="big" style="font-size:clamp(13px,1.7vmin,28px)">
+        <li>Claude 로그인 연결 → 멀티 에이전트</li>
+        <li>더 빠른 소형 로컬 모델(3B)</li>
+        <li>Google Calendar 연동(선택)</li>
+        <li>응답 스트리밍 표시</li>
+        <li>모바일 PWA·오프라인</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>💭 고려 중</h3>
+      <ul class="big" style="font-size:clamp(13px,1.7vmin,28px)">
+        <li>Kakao 고객응대 채널</li>
+        <li>다중 사용자·권한 분리</li>
+        <li>문서 HWP/HWPX 출력</li>
+        <li>재고 데이터 자동 동기화</li>
+        <li>에이전트별 성능 비교</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lead">작게, 되돌릴 수 있게, 매일 쓰면서 개선하는 것을 원칙으로 합니다.</p>
+</section>
+
+<!-- 19 -->
+<section class="slide">
+  <div class="eyebrow">품질 검증</div>
+  <h2>자체 테스트 <span class="grad">177개</span>,<br>전부 통과했습니다.</h2>
+  <div class="grid g4" style="margin-bottom:1vmin">
+    <div class="card num-card"><div class="stat grad" style="font-size:clamp(28px,4.4vmin,76px)">정적</div><div class="stat-label">컴파일·JS 문법·명령 분류·재고 기준값</div></div>
+    <div class="card num-card"><div class="stat grad" style="font-size:clamp(28px,4.4vmin,76px)">API</div><div class="stat-label">읽기 엔드포인트 20여 종·입력 검증·경로 차단</div></div>
+    <div class="card num-card"><div class="stat grad" style="font-size:clamp(28px,4.4vmin,76px)">기능</div><div class="stat-label">명령 실행·생명주기(스케줄·매크로·작업·승인)</div></div>
+    <div class="card num-card"><div class="stat grad" style="font-size:clamp(28px,4.4vmin,76px)">부하</div><div class="stat-label">동시 요청 60건 · 오류 0 · 데이터 자동 복구</div></div>
+  </div>
+  <div class="card" style="border-color:rgba(34,197,94,.45)">
+    <div class="row" style="justify-content:space-between">
+      <div><h3 style="margin:0">RESULT: 177 passed · 0 failed · 0 warnings</h3>
+      <p>테스트 중 만든 데이터는 스냅샷으로 자동 복구되어 기존 업무 데이터가 유지됩니다.</p></div>
+      <span class="badge green" style="font-size:clamp(14px,1.8vmin,30px)">✓ PASS</span>
+    </div>
+  </div>
+  <p class="small">실행: cd haru; python selftest.py (서버 실행 상태에서)</p>
+</section>
+
+<!-- 20 -->
+<section class="slide close-slide">
+  <div class="eyebrow">HARU · 하루비서</div>
+  <p class="huge">하루를,<br><span class="grad">비서에게.</span></p>
+  <p class="lead">반복은 자동으로, 결정은 사람이.<br>내 PC에서 돌아가는 작고 안전한 자동화.</p>
+  <div class="row" style="margin-top:1vmin">
+    <span class="badge green">http://127.0.0.1:8787</span>
+    <span class="badge">github.com/KIMYW74/haru-slides</span>
+    <span class="badge violet">2026.12</span>
+  </div>
+</section>
+
+</div>
+
+<div class="hud">
+  <span class="hint">← → 이동 · Space 다음 · F 전체화면</span>
+  <span class="spacer"></span>
+  <span class="counter" id="counter">1 / 20</span>
+  <button id="prevBtn" aria-label="이전 슬라이드">←</button>
+  <button id="nextBtn" aria-label="다음 슬라이드">→</button>
+  <button id="fsBtn" aria-label="전체화면">⛶</button>
+</div>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const bar = document.getElementById('progressBar');
+  let index = 0;
+
+  function go(n){
+    index = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === index));
+    counter.textContent = (index + 1) + ' / ' + slides.length;
+    bar.style.width = ((index + 1) / slides.length * 100) + '%';
+    if (history.replaceState) history.replaceState(null, '', '#' + (index + 1));
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => go(index - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => go(index + 1));
+  document.getElementById('fsBtn').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); go(index + 1); }
+    else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); go(index - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') document.getElementById('fsBtn').click();
+  });
+
+  let tx = null, ty = null;
+  document.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', (e) => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
+    tx = ty = null;
+  }, {passive:true});
+
+  const start = parseInt((location.hash || '').replace('#',''), 10);
+  go(isFinite(start) && start > 0 ? start - 1 : 0);
+
+  // 서비스 임베드: HARU 로컬 서버에서 열렸을 때만 실제 화면 표시
+  const localHost = ['127.0.0.1', 'localhost'].includes(location.hostname);
+  const frame = document.getElementById('haruFrame');
+  const fallback = document.getElementById('embedFallback');
+  if (localHost) {
+    frame.src = 'http://127.0.0.1:8787/';
+    frame.addEventListener('load', () => { fallback.style.display = 'none'; });
+    setTimeout(() => { if (!frame.src) fallback.style.display = 'flex'; }, 4000);
+  } else {
+    frame.remove();
+  }
+})();
+</script>
+</body>
+</html>
